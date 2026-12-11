@@ -2,11 +2,18 @@
   "id": "PROD-4521",
   "title": "NullPointerException in PaymentService at checkout",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P1",
+  "labels": ["triaged", "payment-service", "root-cause:guest-checkout-null-payment-method"],
+  "assignee": "payments-oncall",
   "opened_at": "2026-05-19T14:18:23Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.",
-  "comments": []
+  "related": ["PROD-4487"],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P1 — medium confidence**\nRoot cause: payment-service v4.8.2 guest-checkout code dereferences null savedPaymentMethod at PaymentService.java:142 (known NPE, runbook check 4).\nEvidence: v4.8.2 deployed 14:04:11, 14 min before the p99 spike; stack frame matches runbook.\nMitigate now: roll back payment-service to v4.8.1 (rollback_available=true) or disable guest-checkout; page #payments-oncall.  ·  Fix: null-check hotfix in this PR.\nRelated: PROD-4487\nRuled out: tenant-config-service v3.2.1 (07:12 next day) cannot have caused this issue (opened 14:18 prior day). Open question: which flag state let guests in on 5/19? Severity P1 assumes limited tenants; escalate to P0 if non-guest tenants fail. '2,400 checkouts' matches Acme's seat count, possibly coincidental."
+    }
+  ]
 }

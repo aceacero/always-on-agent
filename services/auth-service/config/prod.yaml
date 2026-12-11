@@ -9,7 +9,7 @@ session:
 
 users_db:
   url: ${USERS_DB_URL}
-  DB_POOL_SIZE: 30
+  DB_POOL_SIZE: 60        # PROD-4498: bumped from 30 per runbook auth-502-windows.md (pool drain during bcrypt holds)
   pool_acquire_timeout_ms: 5000
 
 password_hashing:

@@ -2,11 +2,18 @@
   "id": "PROD-4519",
   "title": "Slow image uploads in mobile app",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P2",
+  "labels": ["triaged", "signing-service", "root-cause:undetermined-signed-url-ttl-suspected"],
+  "assignee": "media-oncall",
   "opened_at": "2026-05-18T09:42:11Z",
   "reporter": "customer-support@bts-synthetic.example",
   "body": "Customers reporting 30-60s upload times for product photos in the mobile app. Started intermittently 2 days ago, now consistent. iOS and Android both affected. CDN dashboard shows normal traffic patterns. Backend logs show no errors but latency on POST /uploads/images has tripled.",
-  "comments": []
+  "related": [],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P2 — low confidence**\nRoot cause: undetermined; signing-service v2.1.4 (URL_TTL_SECONDS 3600→300) is a suspect but timing conflicts.\nEvidence: runbook cdn-upload-latency.md. Onset ~05-16, before the 05-17T11:22 deploy; deploy was ~22h before the report, outside the runbook's 6h window. A 300s TTL also should not slow a 30-60s upload.\nMitigate now: run the runbook's per-region latency check. If all regions are slow, then consider TTL 3600 (needs security sign-off, PR #4189).  ·  Fix: none applied.\nRelated: none\nRuled out: no deploy matches the onset; config not changed in this PR."
+    }
+  ]
 }
