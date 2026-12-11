@@ -139,7 +139,11 @@ public class PaymentService {
         log.info("Charging customer={} tenant={} amount={} key={}",
                 customer.getId(), request.getTenantId(), amount, key);
 
-        String token = customer.getSavedPaymentMethod().getStripeToken();
+        // PROD-4521 / PROD-4487: guest customers (v4.8.2) have no saved payment method.
+        // Fall back to the token supplied on the request. See runbooks/payment-service-degraded.md step 4.
+        String token = customer.getSavedPaymentMethod() != null
+                ? customer.getSavedPaymentMethod().getStripeToken()
+                : request.getPaymentMethodToken();
 
         try {
             ChargeResult result = stripe.charge(token, amount, request.getCurrency(), key);

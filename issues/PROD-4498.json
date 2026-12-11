@@ -2,11 +2,19 @@
   "id": "PROD-4498",
   "title": "Login endpoint occasionally returns 502 for ~30s windows",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "type": "incident",
+  "severity": "P2",
+  "labels": ["triaged", "auth-service", "root-cause:db-pool-exhaustion"],
+  "assignee": "identity-oncall",
+  "related": [],
   "opened_at": "2026-05-12T22:14:55Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "Synthetic monitoring detected 3 separate 502 windows in the last 24 hours on POST /auth/login. Each lasted 25-35 seconds, then resolved itself. No deploys in the relevant time windows. Auth service pods show no restarts. Load balancer logs show upstream timeouts. Possible connection pool exhaustion?",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P2 — medium confidence**\nRoot cause: Probable auth-service to users-db connection pool exhaustion. Bcrypt hold time under load drains DB_POOL_SIZE=30 faster than it refills.\nEvidence: runbooks/auth-502-windows.md symptom match (25-35s bursts, no deploys in window, no pod restarts, LB upstream timeouts). services/auth-service/config/prod.yaml DB_POOL_SIZE: 30.\nMitigate now: Confirm db_pool_idle = 0 during a window (runbook step 1; not run, no metrics in repo). If confirmed: DB_POOL_SIZE 30 to 60 and redeploy (identity-oncall). Don't scale pods. Don't raise the LB timeout.  ·  Fix: argon2id migration (PROD-4221), longer term.\nRelated: none.\nRuled out: auth-service v6.0.0 Redis session switch (deployed 2026-05-14 08:15Z, two days after the first window at 2026-05-12 22:14Z)."
+    }
+  ]
 }

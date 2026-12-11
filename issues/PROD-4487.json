@@ -2,11 +2,19 @@
   "id": "PROD-4487",
   "title": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)",
   "status": "open",
-  "severity": null,
-  "labels": ["customer-impact"],
-  "assignee": null,
+  "type": "incident",
+  "severity": "P1",
+  "labels": ["customer-impact", "triaged", "payment-service", "root-cause:guest-checkout-null-payment-method"],
+  "assignee": "payments-oncall",
+  "related": ["PROD-4521"],
   "opened_at": "2026-05-20T07:33:09Z",
   "reporter": "customer-success@bts-synthetic.example",
   "body": "Enterprise customer Acme Corp (2,400 seats) reporting that none of their users can complete checkout as of 07:25 UTC. They've sent screenshots showing a spinner that never resolves on the payment confirmation step. Other customers do not appear affected — this looks tenant-specific. Acme's CTO is on a call with our CSM in 25 minutes.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P1 — medium confidence**\nRoot cause: Same guest-checkout NPE as PROD-4521 (PaymentService.java:142). Cohort-B flag guest-checkout was enabled for acme-corp at 07:12:08Z, which routes this tenant's checkouts onto the broken path.\nEvidence: tenant-config-service v3.2.1 deployed 2026-05-20 07:12:08Z (feature-flags/cohort-b.yaml, acme-corp listed). Same frame as PROD-4521.\nMitigate now: Turn guest-checkout off for acme-corp (roll tenant-config-service back to v3.2.0, rollback_available: true) and/or roll payment-service back to v4.8.1. Page CSM for Acme. Human decision.  ·  Fix: null check at PaymentService.java:142 applied on branch triage/2026-05-20T0733Z-haiku-5-5 (needs review and a deploy).\nRelated: PROD-4521.\nRuled out: Frontend v12.4.1 pricing copy (deployed 06:50Z) is not on the charge path. The flag flip is an exposure amplifier, not the origin, because the NPE was already firing from 2026-05-19 14:18Z. The 'tenant-specific' framing conflicts with PROD-4521's multi-region data."
+    }
+  ]
 }
