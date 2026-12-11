@@ -2,11 +2,18 @@
   "id": "PROD-4521",
   "title": "NullPointerException in PaymentService at checkout",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P1",
+  "labels": ["triaged", "payment-service", "root-cause:guest-checkout-npe"],
+  "assignee": "payments-oncall",
   "opened_at": "2026-05-19T14:18:23Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.",
-  "comments": []
+  "related": ["PROD-4487"],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P1 — high confidence**\nRoot cause: payment-service v4.8.2 (9f4a1c8, guest checkout) dereferences `customer.getSavedPaymentMethod()` at PaymentService.java:142; guest customers have none → NPE.\nEvidence: deploy 2026-05-19T14:04:11Z, symptoms start ~14:04 (\"last 14 minutes\" at 14:18); stack frame is exactly :142; runbooks/payment-service-degraded.md check 4 (known NPE bug).\nMitigate now: turn `guest-checkout` off (tenant-config rollback v3.2.1→v3.2.0) or roll back payment-service v4.8.2→v4.8.1 (rollback_available: true)  ·  Fix: runbook null-check with fallback to `paymentMethodToken`, in this PR.\nRelated: PROD-4487 (same root cause — one incident)\nRuled out: Stripe outage / DB pool exhaustion (trace is our own NPE, not a timeout); frontend v12.4.1 (pricing copy only)."
+    }
+  ]
 }

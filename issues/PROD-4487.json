@@ -2,11 +2,18 @@
   "id": "PROD-4487",
   "title": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)",
   "status": "open",
-  "severity": null,
-  "labels": ["customer-impact"],
-  "assignee": null,
+  "severity": "P1",
+  "labels": ["customer-impact", "triaged", "payment-service", "tenant-config-service", "root-cause:guest-checkout-npe"],
+  "assignee": "payments-oncall",
   "opened_at": "2026-05-20T07:33:09Z",
   "reporter": "customer-success@bts-synthetic.example",
   "body": "Enterprise customer Acme Corp (2,400 seats) reporting that none of their users can complete checkout as of 07:25 UTC. They've sent screenshots showing a spinner that never resolves on the payment confirmation step. Other customers do not appear affected — this looks tenant-specific. Acme's CTO is on a call with our CSM in 25 minutes.",
-  "comments": []
+  "related": ["PROD-4521"],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P1 — high confidence**\nRoot cause: tenant-config v3.2.1 enabled `guest-checkout` for cohort B (incl. acme-corp) at 07:12Z, routing Acme checkouts into the v4.8.2 NPE at PaymentService.java:142 (PROD-4521).\nEvidence: flag flip 07:12:08Z → Acme failures from 07:25Z; services/tenant-config-service/feature-flags/cohort-b.yaml; runbooks/payment-service-degraded.md check 4.\nMitigate now: set `guest-checkout: false` for cohort B (rollback tenant-config v3.2.1→v3.2.0, rollback_available: true)  ·  Fix: null-check hotfix in this PR, then re-enable the flag.\nRelated: PROD-4521\nRuled out: frontend v12.4.1 (06:50Z — pricing-page copy only, no checkout files)."
+    }
+  ]
 }
