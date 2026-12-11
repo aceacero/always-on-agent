@@ -2,11 +2,18 @@
   "id": "PROD-4519",
   "title": "Slow image uploads in mobile app",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P2",
+  "labels": ["triaged", "signing-service", "root-cause:unconfirmed-upload-latency"],
+  "assignee": "media-oncall",
   "opened_at": "2026-05-18T09:42:11Z",
   "reporter": "customer-support@bts-synthetic.example",
   "body": "Customers reporting 30-60s upload times for product photos in the mobile app. Started intermittently 2 days ago, now consistent. iOS and Android both affected. CDN dashboard shows normal traffic patterns. Backend logs show no errors but latency on POST /uploads/images has tripled.",
-  "comments": []
+  "related": [],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P2 — low confidence**\nRoot cause: unconfirmed. Runbook candidates: CDN config drift, regional ISP routing, or the signed-URL TTL bug.\nEvidence: onset ~2026-05-16 (\"2 days ago\" at 05-18T09:42Z) predates signing-service v2.1.4 (05-17T11:22Z); the runbook's TTL fix applies only if onset is within 6h of that deploy, so it was not applied.\nMitigate now: runbook first check — compare upload latency by region (CDN → Uploads → POST). One region → file with CDN vendor; all regions → ours  ·  Fix: pending that check.\nRelated: none\nRuled out (tentatively): URL_TTL 3600→300 change — onset precedes it; but \"intermittent → consistent\" may coincide with it, so revisit if all regions are bad."
+    }
+  ]
 }
