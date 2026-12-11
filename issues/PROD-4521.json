@@ -2,11 +2,19 @@
   "id": "PROD-4521",
   "title": "NullPointerException in PaymentService at checkout",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "type": "incident",
+  "severity": "P1",
+  "labels": ["triaged", "payment-service", "root-cause:guest-checkout-null-payment-method"],
+  "assignee": "payments-oncall",
+  "related": ["PROD-4487"],
   "opened_at": "2026-05-19T14:18:23Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P1 — high confidence**\nRoot cause: Guest-checkout path in payment-service v4.8.2 dereferences a null saved payment method at PaymentService.java:142 (known bug, runbooks/payment-service-degraded.md step 4).\nEvidence: Stack frame is PaymentService.java:142. payment-service v4.8.2 deployed 2026-05-19 14:04:11Z, 14 min before this issue opened.\nMitigate now: Roll payment-service back to v4.8.1 (rollback_available: true, last_known_good) or turn guest-checkout off in tenant-config (see PROD-4487). Human decision.  ·  Fix: null check at PaymentService.java:142 applied on branch triage/2026-05-20T0733Z-haiku-5-5 (needs review and a deploy; not compiled here).\nRelated: PROD-4487 (same frame, same flag path, one incident).\nRuled out: Stripe upstream and DB pool not checked (no access and no pool metrics in repo). Tenant-config flag flip of 2026-05-20 07:12Z cannot be the origin: this NPE started 2026-05-19 14:18Z."
+    }
+  ]
 }

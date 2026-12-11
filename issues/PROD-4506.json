@@ -2,11 +2,19 @@
   "id": "PROD-4506",
   "title": "Add support for parallel batch jobs in worker pool",
   "status": "open",
+  "type": "feature-request",
   "severity": null,
-  "labels": [],
+  "labels": ["triaged", "not-an-incident", "feature-request", "worker-pool"],
   "assignee": null,
+  "related": [],
   "opened_at": "2026-05-15T16:01:00Z",
   "reporter": "priya.shah@bts-synthetic.example",
   "body": "Currently the worker pool serialises batch jobs. For the new ingestion pipeline we'll need to run up to 8 concurrent batches. Proposing we extend WorkerPool with a max_concurrency setting, default 1, and update the dispatcher to honour it. Would also want a simple back-pressure signal.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Not an incident.** Feature request for WorkerPool max_concurrency (default 1) and back-pressure, for the ingestion pipeline. No prod impact. Routed to backlog. No backlog owner is recorded for the worker pool, so one needs naming. No page."
+    }
+  ]
 }

@@ -2,11 +2,19 @@
   "id": "PROD-4519",
   "title": "Slow image uploads in mobile app",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "type": "incident",
+  "severity": "P2",
+  "labels": ["triaged", "signing-service", "root-cause:signed-url-ttl-suspected"],
+  "assignee": "media-oncall",
+  "related": [],
   "opened_at": "2026-05-18T09:42:11Z",
   "reporter": "customer-support@bts-synthetic.example",
   "body": "Customers reporting 30-60s upload times for product photos in the mobile app. Started intermittently 2 days ago, now consistent. iOS and Android both affected. CDN dashboard shows normal traffic patterns. Backend logs show no errors but latency on POST /uploads/images has tripled.",
-  "comments": []
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P2 — low confidence**\nRoot cause: Unconfirmed. Runbook suspects the signed-URL TTL, which signing-service v2.1.4 cut from 3600 to 300 seconds (services/signing-service/config/prod.yaml, URL_TTL_SECONDS).\nEvidence: runbooks/cdn-upload-latency.md symptom match. signing-service v2.1.4 deployed 2026-05-17 11:22Z. Conflict: onset was '2 days ago' (about 2026-05-16), which is before that deploy, and the runbook's 6-hour rule is not met.\nMitigate now: Compare latency by region (CDN 'Uploads, POST' panel). Only one bad region means file with the CDN vendor. All regions bad means ours. Don't revert the TTL without security sign-off; PR #4189 cut it on purpose.  ·  Fix: not applied. Revert to 3600 only after the region check and security review.\nRelated: none.\nRuled out: frontend v12.4.1 and tenant-config v3.2.1 (both deployed 2026-05-20, after this issue opened)."
+    }
+  ]
 }
