@@ -139,7 +139,13 @@ public class PaymentService {
         log.info("Charging customer={} tenant={} amount={} key={}",
                 customer.getId(), request.getTenantId(), amount, key);
 
-        String token = customer.getSavedPaymentMethod().getStripeToken();
+        // PROD-4521 / PROD-4487: guest customers have no saved payment method (NPE here).
+        // Per runbook payment-service-degraded.md: fall back to the request's token.
+        PaymentMethod saved = customer.getSavedPaymentMethod();
+        String token = (saved != null) ? saved.getStripeToken() : request.getPaymentMethodToken();
+        if (token == null) {
+            throw new IllegalArgumentException("paymentMethodToken is required for guest checkout");
+        }
 
         try {
             ChargeResult result = stripe.charge(token, amount, request.getCurrency(), key);

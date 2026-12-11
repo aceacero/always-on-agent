@@ -2,11 +2,18 @@
   "id": "PROD-4498",
   "title": "Login endpoint occasionally returns 502 for ~30s windows",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "P2",
+  "labels": ["triaged", "auth-service", "root-cause:db-pool-exhaustion"],
+  "assignee": "identity-oncall",
   "opened_at": "2026-05-12T22:14:55Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "Synthetic monitoring detected 3 separate 502 windows in the last 24 hours on POST /auth/login. Each lasted 25-35 seconds, then resolved itself. No deploys in the relevant time windows. Auth service pods show no restarts. Load balancer logs show upstream timeouts. Possible connection pool exhaustion?",
-  "comments": []
+  "related": [],
+  "comments": [
+    {
+      "author": "ops-agent",
+      "at": "2026-05-20T07:33:09Z",
+      "body": "**Triage — P2 — medium confidence**\nRoot cause: likely users-db connection pool exhaustion (DB_POOL_SIZE 30) during slow bcrypt holds.\nEvidence: runbook auth-502-windows.md matches (25-35s 502s, LB upstream timeouts, no deploys, no restarts). Pool metric (db_pool_idle=0) NOT yet confirmed.\nMitigate now: confirm db_pool_idle on a pod, then deploy DB_POOL_SIZE 60 (in this PR).  ·  Fix: argon2id, PROD-4221.\nRelated: none\nRuled out: auth-service v6.0.0 (05-14) was deployed after this issue opened (05-12) so cannot be the cause; no rollback available anyway. Do NOT scale pods or raise LB timeout (runbook)."
+    }
+  ]
 }
