@@ -1,0 +1,14 @@
+# signing-service — production config
+service: signing-service
+region: [us-east-1, eu-west-2]
+
+signing:
+  algorithm: HMAC-SHA256
+  key_rotation_days: 30
+  # v2.1.4 (a87f2dd): reduced from 3600 for security review (PR #4189)
+  URL_TTL_SECONDS: 300
+  clock_skew_tolerance_seconds: 30
+
+uploads:
+  max_object_size_mb: 25
+  allowed_content_types: [image/jpeg, image/png, image/heic, image/webp]

@@ -1,0 +1,19 @@
+# auth-service — production config
+service: auth-service
+version: v6.0.0
+
+session:
+  store: redis            # v6.0.0: moved from postgres to redis
+  ttl_minutes: 720
+  redis_url: ${REDIS_URL}
+
+users_db:
+  url: ${USERS_DB_URL}
+  DB_POOL_SIZE: 30
+  pool_acquire_timeout_ms: 5000
+
+password_hashing:
+  algorithm: bcrypt       # PROD-4221: migrate to argon2id
+  cost: 12
+
+replicas: 6

@@ -1,0 +1,11 @@
+# Feature flags — cohort B
+# v3.2.1 (1c4b9a2): enable guest-checkout for cohort B
+cohort: B
+tenants:
+  - acme-corp
+  - initech
+  - umbrella-retail
+flags:
+  guest-checkout: true
+  new-pricing-page: true
+  saved-carts-v2: false
